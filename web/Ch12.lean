@@ -139,6 +139,7 @@ theorem turn_back (m : Move) :
     turn (back m) = (turn m)⁻¹ := by
   cases m <;> decide +kernel
 
+-- 続き：turn_back の下に貼る
 def undo (w : List Move) : List Move :=
   (w.map back).reverse
 
@@ -488,6 +489,7 @@ theorem carry_mem (w : List Move) {s : Cube}
   mul_mem (mul_mem (run_mem w) hs)
     (inv_mem (run_mem w))
 
+-- 続き：carry_mem の下に貼る
 def carC : Fin 8 → List Move :=
   ![[], [], [U2], [U'], [U2, F'], [U2, F2],
     [U', L], [B, U']]
@@ -514,6 +516,7 @@ theorem carE_spec : ∀ x, x ≠ 0 → x ≠ 1 →
     (carry (carE x) coreE).cp = 1 := by
   decide +kernel
 
+-- 続き：carE_spec の下に貼る
 theorem carT_spec : ∀ x, x ≠ 0 →
     carry (carT x) coreT =
       ⟨1, Pi.single x 1 - Pi.single 0 1, 1, 0⟩ := by
@@ -642,6 +645,7 @@ theorem corner_vec (v : Fin 8 → ZMod 3)
   · rw [← carT_spec x hx]
     exact carry_mem _ coreT_mem
 
+-- 続き：corner_vec の下に貼る
 theorem edge_vec (v : Fin 12 → ZMod 2)
     (hv : ∑ i, v i = 0) :
     (⟨1, 0, 1, v⟩ : Cube) ∈ H := by
@@ -665,6 +669,7 @@ def edgeHom : Cube →* Perm (Fin 12) where
   map_one' := rfl
   map_mul' _ _ := rfl
 
+-- 続き：edgeHom の下に貼る
 theorem corner_perm (p : Perm (Fin 8))
     (hp : Perm.sign p = 1) :
     ∃ s ∈ H, s.cp = p ∧ s.ep = 1 := by

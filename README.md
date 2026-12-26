@@ -20,11 +20,13 @@ lake exe cache get
 lake build
 python3 check_model.py
 python3 solve.py
+python3 axioms.py
+python3 wrong_table.py
 ```
 
 ## フォルダ
 
-`web/Ch08.lean` は、第8章の終わりまでの Lean の枠を一枚にまとめたもので、ブラウザ（live.lean-lang.org）に貼って、第9章から始められます。`GroupCube/Ch03.lean` は章ごとのファイル（前の章を読み込んで続きます）、`GroupCube/Ans03.lean` は練習の解答、`Wrong/` は本でわざと間違えた枠です（開くとエラーが出るのが正しい動きです）。Python は、`cube.py` が状態の掛け算、`check_model.py` が立体との見比べ、`experiment.py` が第9章の実験、`solve.py` が第12章の必ず解くプログラムです。
+`web/Ch08.lean` は、第8章の終わりまでの Lean の枠を一枚にまとめたもので、ブラウザ（live.lean-lang.org）に貼って、第9章から始められます。`GroupCube/Ch03.lean` は章ごとのファイル（前の章を読み込んで続きます）、`GroupCube/Ans03.lean` は練習の解答、`Wrong/` は本でわざと間違えた枠です（開くとエラーが出るのが正しい動きです）。Python は、`cube.py` が状態の掛け算、`check_model.py` が立体との見比べ、`experiment.py` が第9章の実験、`solve.py` が第12章の必ず解くプログラムです。`axioms.py`（使った公理の調べ）と `wrong_table.py`（第14章の、書き間違いの実験）は Lean を呼ぶので、`lake build` のあとに動かします。
 
 ## 使ってよい範囲
 

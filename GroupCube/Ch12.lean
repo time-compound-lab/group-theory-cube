@@ -105,6 +105,7 @@ theorem corner_vec (v : Fin 8 → ZMod 3)
   · rw [← carT_spec x hx]
     exact carry_mem _ coreT_mem
 
+-- 続き：corner_vec の下に貼る
 theorem edge_vec (v : Fin 12 → ZMod 2)
     (hv : ∑ i, v i = 0) :
     (⟨1, 0, 1, v⟩ : Cube) ∈ H := by
@@ -128,6 +129,7 @@ def edgeHom : Cube →* Perm (Fin 12) where
   map_one' := rfl
   map_mul' _ _ := rfl
 
+-- 続き：edgeHom の下に貼る
 theorem corner_perm (p : Perm (Fin 8))
     (hp : Perm.sign p = 1) :
     ∃ s ∈ H, s.cp = p ∧ s.ep = 1 := by

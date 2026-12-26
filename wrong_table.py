@@ -1,45 +1,61 @@
 """第14章の実験：右の面 R の表をわざと書き間違え、どの定理が落ちるかを見る。
 
-使い方: python wrong_table.py   （本の枠を全部つないで、表だけを差し替えて Lean に掛ける）
+先に lake exe cache get を済ませてから、このフォルダーで
+    python3 wrong_table.py
+本の枠を全部つないだ web/Ch13.lean を写し、表だけを差し替えて Lean に掛けます。
+元のファイルは変わりません。1 回に十数秒から数十秒、全部で 4 回かかります。
 """
-import lean_blocks as lb
+import os
+import re
+import subprocess
+import sys
+import tempfile
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+TWIST, EDGE = "![2, 0, 0, 1, 1, 0, 0, 2]", "c[3, 4, 11, 7]"
 WRONG = {
     "R のひねりの 1 と 2 を取り違える":
-        ("![2, 0, 0, 1, 1, 0, 0, 2]", "![1, 0, 0, 2, 2, 0, 0, 1]"),
+        (TWIST, "![1, 0, 0, 2, 2, 0, 0, 1]"),
     "R の辺の輪の順を取り違える":
-        ("c[3, 4, 11, 7]", "c[3, 4, 7, 11]"),
+        (EDGE, "c[3, 4, 7, 11]"),
     "R のひねりを一つだけ書き間違える":
-        ("![2, 0, 0, 1, 1, 0, 0, 2]", "![2, 0, 0, 1, 1, 0, 0, 1]"),
+        (TWIST, "![2, 0, 0, 1, 1, 0, 0, 1]"),
 }
-
-
-def screen():
-    """第3章から最後までの、「新しい画面」と「続き」の枠をつないだもの"""
-    blocks = lb.collect()
-    lb.build(blocks)
-    return [b for b in blocks if b.kind in ("新しい画面", "続き")][-1].all
+DECL = re.compile(r"(?:@\[[^\]]*\]\s*)?(?:noncomputable )?"
+                  r"(?:theorem|def|abbrev|structure|inductive|instance)"
+                  r"\s+([A-Za-z_][\w.']*)")
 
 
 def failed(src):
-    """エラーの出た行をたどって、落ちた定理の名前を順に返す"""
+    """src を Lean に掛け、エラーの出た定理の名前を順に返す"""
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "Try.lean")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(src)
+        r = subprocess.run(["lake", "env", "lean", path], cwd=HERE,
+                           capture_output=True, text=True,
+                           encoding="utf-8")
     lines, out = src.split("\n"), []
-    for n, sev, _ in lb.lean(src):
-        if sev != "error":
-            continue
-        k = n - 1
-        while k >= 0 and not lb.DECL.match(lines[k]):
+    for n in re.findall(r"Try\.lean:(\d+):\d+: error", r.stdout):
+        k = int(n) - 1
+        while k > 0 and not DECL.match(lines[k]):
             k -= 1
-        name = lb.DECL.match(lines[k]).group(1)
+        m = DECL.match(lines[k])
+        name = m.group(1) if m else lines[int(n) - 1]
         if name not in out:
             out.append(name)
+    if r.returncode and not out:
+        sys.exit("Lean が動きません：\n" + r.stdout + r.stderr)
     return out
 
 
 if __name__ == "__main__":
-    src = screen()
-    print("正しい表：", failed(src) or "全部通る")
+    with open(os.path.join(HERE, "web", "Ch13.lean"),
+              encoding="utf-8") as f:
+        book = f.read()
+    bad = failed(book)
+    print("正しい表：", "、".join(bad) or "全部通る", flush=True)
     for title, (a, b) in WRONG.items():
-        assert src.count(a) == 1, title
+        assert book.count(a) == 1, title
         print(title + "：")
-        print("  " + "、".join(failed(src.replace(a, b))))
+        print("  " + "、".join(failed(book.replace(a, b))), flush=True)

@@ -25,6 +25,7 @@ theorem turn_back (m : Move) :
     turn (back m) = (turn m)⁻¹ := by
   cases m <;> decide +kernel
 
+-- 続き：turn_back の下に貼る
 def undo (w : List Move) : List Move :=
   (w.map back).reverse
 
